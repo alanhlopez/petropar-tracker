@@ -13556,6 +13556,10 @@ fecha,serie,valor_usd,unidad
 2026-11-20,ulsd,3.9310,usd_gal
 2026-11-23,ulsd,3.6560,usd_gal
 2026-11-24,ulsd,3.6360,usd_gal
+2026-11-25,ulsd,3.6230,usd_gal
+2026-11-27,ulsd,3.6490,usd_gal
+2026-11-30,ulsd,3.5620,usd_gal
+2026-12-01,ulsd,3.7370,usd_gal
 2009-01-02,wti,46.17,usd_bbl
 2009-01-05,wti,48.61,usd_bbl
 2009-01-06,wti,48.56,usd_bbl
@@ -18053,6 +18057,10 @@ fecha,serie,valor_usd,unidad
 2026-11-20,wti,87.59,usd_bbl
 2026-11-23,wti,81.42,usd_bbl
 2026-11-24,wti,82.24,usd_bbl
+2026-11-25,wti,84.02,usd_bbl
+2026-11-27,wti,83.44,usd_bbl
+2026-11-30,wti,82.77,usd_bbl
+2026-12-01,wti,86.72,usd_bbl
 2009-01-02,wti,1.0993,usd_gal
 2009-01-05,wti,1.1574,usd_gal
 2009-01-06,wti,1.1562,usd_gal
@@ -22550,3 +22558,7 @@ fecha,serie,valor_usd,unidad
 2026-11-20,wti,2.0855,usd_gal
 2026-11-23,wti,1.9386,usd_gal
 2026-11-24,wti,1.9581,usd_gal
+2026-11-25,wti,2.0005,usd_gal
+2026-11-27,wti,1.9867,usd_gal
+2026-11-30,wti,1.9707,usd_gal
+2026-12-01,wti,2.0648,usd_gal
