@@ -70,6 +70,10 @@ if [ "$estado" = 0 ] && [ "$(jq -r .cambio resumen_scraper.json)" = true ]; then
           --title "Precios Petropar: $(jq -r '[.filas_nuevas[].product_id] | join(", ")' resumen_scraper.json)" \
           --body-file cuerpo_pr.md)
         echo "PR abierto: $PR_URL"
+        # el PR sale con tu cuenta y GitHub no avisa de lo propio: notificación de macOS (si falla, sigue)
+        productos="$(jq -r '[.filas_nuevas[].product_id] | join(", ")' resumen_scraper.json)"
+        osascript -e "display notification \"$productos · PR #${PR_URL##*/}\" with title \"Petropar cambió precios\" sound name \"Glass\"" \
+          2>/dev/null || true
       fi ;;
   esac
 fi

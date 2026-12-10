@@ -53,6 +53,8 @@ scripts/scrape_local.sh            # igual que scrape.yml: PR en precios/<clave>
 Trabaja sobre una copia temporal de `origin/main` (no toca la rama actual) y nunca hace push a main.
 En la Mac lo corre un LaunchAgent una vez por día (si falla, reintenta cada hora). Cada corrida
 exitosa guarda la hora en la variable del repo `SCRAPER_ULTIMA_OK`, que es lo que mira `frescura.yml`.
+Como el PR de precios sale con tu cuenta, GitHub no avisa por correo: el script muestra una
+notificación de macOS ("Petropar cambió precios") cuando abre uno.
 
 ## Automatización (GitHub Actions)
 
