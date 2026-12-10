@@ -1,7 +1,7 @@
 """Avisos de los workflows como issues de GitHub (sin SMTP), vía la CLI `gh`.
 
 Etiquetas (ver SPEC.md, Automatización):
-  scraper-roto  el scraper falló o no hubo corrida exitosa en 24 h
+  scraper-roto  el scraper falló o no hubo corrida exitosa en 48 h
   precio-nuevo  hubo cambio de precio, con link al PR
   revisar       se disparó alguna regla de plausibilidad
   deploy-atrasado  el data.json publicado tiene más de 48 h de atraso respecto de main
@@ -10,12 +10,14 @@ Etiquetas (ver SPEC.md, Automatización):
 Un issue abierto por etiqueta: si ya hay uno se comenta en vez de abrir otro.
 Cada aviso lleva una marca <!-- clave: ... --> (clave_cambio / clave_alertas del
 resumen); si la marca ya figura en el issue no se repite, así una alerta que
-persiste no comenta cada 6 h. Cuando el scraper vuelve a andar se cierra el
+persiste no comenta en cada corrida. Cuando el scraper vuelve a andar se cierra el
 issue `scraper-roto`.
 
 Subcomandos:
   scraper   procesa resumen_scraper.json después de una corrida de scrape.yml
-  frescura  avisa si la última corrida exitosa de scrape.yml tiene más de 24 h y, con
+  frescura  avisa si la última corrida exitosa del scraper (--ultima-ok, que deja la corrida
+            local en la variable SCRAPER_ULTIMA_OK; si falta, la de --workflow) tiene más de
+            HORAS_FRESCURA y, con
             --sitio-url, si el sitio publicado quedó atrasado respecto de main
   pr        imprime el cuerpo del PR de precios (markdown) a partir del resumen
   etiquetas crea o actualiza las etiquetas (antes de abrir el PR con ellas)
@@ -31,13 +33,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ETIQUETAS = {
-    "scraper-roto": ("d73a4a", "El scraper falló o no corrió en 24 h"),
+    "scraper-roto": ("d73a4a", "El scraper falló o no corrió en 48 h"),
     "precio-nuevo": ("0e8a16", "Petropar cambió precios: hay un PR para aprobar"),
     "revisar": ("fbca04", "Se disparó una regla de plausibilidad"),
     "deploy-atrasado": ("5319e7", "El sitio publicado no refleja main: Vercel dejó de desplegar"),
     "ipc-atrasado": ("1d76db", "Falta cargar el IPC del mes anterior (carga manual)"),
 }
-HORAS_FRESCURA = 24
+# el scraper corre una vez por día (local, launchd) y frescura también: 48 h deja margen sin avisos de más
+HORAS_FRESCURA = 48
 HORAS_DEPLOY = 48
 DATA_JSON = Path(__file__).resolve().parent.parent / "site" / "data.json"
 IPC_CSV = Path(__file__).resolve().parent.parent / "data" / "ipc.csv"
@@ -259,6 +262,8 @@ def main(argv: list[str] | None = None, gh=gh) -> int:
                    help="el cambio no abrió PR porque hay otro de precios sin resolver")
     f = sub.add_parser("frescura")
     f.add_argument("--workflow", default="scrape.yml")
+    f.add_argument("--ultima-ok", default="",
+                   help="AAAA-MM-DDTHH:MM:SSZ de la última corrida local exitosa (vacío = usar --workflow)")
     f.add_argument("--run-url", required=True)
     f.add_argument("--sitio-url", default="", help="URL del sitio publicado (vacío = no se chequea)")
     r = sub.add_parser("pr")
@@ -301,13 +306,16 @@ def main(argv: list[str] | None = None, gh=gh) -> int:
                 and cerrar("revisar", f"Ninguna regla de plausibilidad disparada: {args.run_url}", gh)):
             print("revisar: cerrado")
     else:
-        ultima = ultima_corrida_exitosa(args.workflow, gh)
+        if args.ultima_ok:
+            ultima, origen = datetime.fromisoformat(args.ultima_ok.replace("Z", "+00:00")), "del scraper local"
+        else:
+            ultima, origen = ultima_corrida_exitosa(args.workflow, gh), f"de `{args.workflow}`"
         ahora = datetime.now(timezone.utc)
         avisos = []
         if frescura_vencida(ultima, ahora):
             desde = ultima.isoformat(timespec="minutes") if ultima else "nunca"
             avisos.append(Aviso("scraper-roto", "Scraper roto",
-                                f"No hubo una corrida exitosa de `{args.workflow}` en {HORAS_FRESCURA} h "
+                                f"No hubo una corrida exitosa {origen} en {HORAS_FRESCURA} h "
                                 f"(última: {desde}).\n\n[Chequeo]({args.run_url})",
                                 f"frescura:{desde}"))
         if args.sitio_url:

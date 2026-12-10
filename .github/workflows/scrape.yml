@@ -1,10 +1,11 @@
-# Scraper de Petropar cada 6 h. Si hay cambio de precio abre un PR (nunca push a main).
+# Scraper de Petropar. Si hay cambio de precio abre un PR (nunca push a main).
 # Avisos por issues: scraper-roto, precio-nuevo, revisar (ver etl/avisos.py).
+# Sin cron desde 12/2026: los runners de GitHub no llegan a petropar.gov.py (ConnectTimeout desde 05/11/2026)
+# y cada corrida fallida avisaba por correo. El scraper corre una vez por día en local (scripts/scrape_local.sh).
+# Si Actions vuelve a llegar, reponer:  schedule: - cron: "7 0 * * *"  (21:07 en Asunción)
 name: scrape
 
 on:
-  schedule:
-    - cron: "7 */6 * * *" # 00:07, 06:07, 12:07 y 18:07 UTC = 21:07, 03:07, 09:07 y 15:07 en Asunción (UTC-3)
   workflow_dispatch:
 
 permissions:

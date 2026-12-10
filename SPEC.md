@@ -8,8 +8,8 @@ que se actualiza sola cuando Petropar cambia precios — con aprobación humana 
 ## Fuentes
 | Dato | Fuente | Frecuencia |
 |---|---|---|
-| Precios Petropar vigentes (principal) | https://www.petropar.gov.py/?page_id=4460 (tabla `table.pp-tabla`: producto, precio, vigencia por producto) | cada 6 h |
-| Precios Petropar vigentes (control cruzado) | https://www.petropar.gov.py/wp-content/price/index.html (HTML estático, sin fecha de vigencia, sin charset) | cada 6 h |
+| Precios Petropar vigentes (principal) | https://www.petropar.gov.py/?page_id=4460 (tabla `table.pp-tabla`: producto, precio, vigencia por producto) | diario |
+| Precios Petropar vigentes (control cruzado) | https://www.petropar.gov.py/wp-content/price/index.html (HTML estático, sin fecha de vigencia, sin charset) | diario |
 | Histórico Petropar 2009-01-02 → 2024-12-31 (oficial) | Respuesta AIP N° 90150 de Petropar (17-03-2025): `data/raw/petropar_AIP_90150.pdf` = https://informacionpublica.paraguay.gov.py/public/2025/1742301348_1_RespuestaSolicitudN90150.pdf, parseado en `data/raw/petropar_historico_oficial_2009_2024.csv` | única |
 | Histórico Petropar desde 2025-01-01 | `data/raw/petropar_precios_v0.csv` (prensa y planilla, reconstruido a mano, formato ancho) | manual |
 | Precios máximos fijados por el Poder Ejecutivo 1960 → 2018 (todos los emblemas, no solo Petropar) | Respuesta AIP N° 108910 del MIC (17-11-2026), en `data/raw/aip_108910/`: planilla "Evolución de precios" de la Dirección General de Combustibles (nafta común/súper, gasoil, GLP y otros, con decreto o resolución de cada cambio y precio en planta en notas al pie), Decretos N° 8977/2018 (libera la nafta 85) y N° 8982/2018 (libera el diésel tipo III), y el JSON de la respuesta del portal. Referencia para contrastar el tramo `max_o_sugerido_venta_publico` y para un futuro histórico pre-2009; todavía no alimenta la serie | única |
@@ -62,7 +62,7 @@ Fuente oficial primero: donde hay documento oficial, reemplaza a prensa y planil
    - **Validación en tres niveles:**
      - **(a) Estructura — falla dura** (exit 1, resumen con `estado: error`): una página no responde (3 intentos), no está la tabla o su encabezado cambió, falta alguno de los 8 productos esperados, aparece un producto desconocido o repetido, o un precio o fecha no se puede convertir.
      - **(b) Plausibilidad — no bloquea; el PR va con etiqueta `revisar`:** precio entre 2.000 y 30.000; múltiplo de 5 (solo diésel y naftas: el GLP por kg es 7.374); Mbarete > Porã y Aratiri > Oikoite > Kape; variación contra el precio anterior menor a ±25 %; precio igual en las dos páginas (control cruzado); vigencia publicada posterior al último registro (`vigencia_vieja`); si no lo es y el histórico tiene otro precio vigente en esa fecha, `conflicto_historico` (caso real: Ecoflex 7.330 "desde 13/08/2024" contra 7.730 del AIP 90150); sin cambio de precio, la vigencia publicada coincide con la fecha en que empezó ese precio en el histórico, si esa fecha está confirmada (`vigencia_discrepante`; caso real: el 28/10/2026 Petropar seguía publicando 24/09 para los diésel ya subidos el 28/10).
-     - **(c) Frescura:** si no hubo una corrida exitosa del scraper en 24 h, aviso (lo controla el workflow, no el script). Además, si el `data.json` publicado en producción (variable `SITIO_URL`) tiene más de 48 h de atraso respecto del de main, issue `deploy-atrasado` (Vercel dejó de desplegar).
+     - **(c) Frescura:** si no hubo una corrida exitosa del scraper en 48 h, aviso (lo controla el workflow, no el script). Además, si el `data.json` publicado en producción (variable `SITIO_URL`) tiene más de 48 h de atraso respecto del de main, issue `deploy-atrasado` (Vercel dejó de desplegar).
 2. `etl/fetch_oil.py`: baja Brent, WTI y ULSD de la EIA (API key en secret `EIA_API_KEY`), incremental.
    - Endpoint `/v2/petroleum/pri/spt/data/`, `frequency=daily`, `data[0]=value`, filtro por `facets[series][]`.
    - `RBRTE` (Brent) y `RWTC` (WTI Cushing) llegan en `$/BBL` (se valida la unidad); se guardan tal cual (unidad `usd_bbl`) y también ÷42 (unidad `usd_gal`). Carga inicial desde 2009-01-01 e incremental.
@@ -74,11 +74,11 @@ Fuente oficial primero: donde hay documento oficial, reemplaza a prensa y planil
 4. Tests (pytest) con fixtures HTML guardados (capturas reales de las dos páginas y variantes): precios normales, encoding roto, página vacía, estructura distinta, y un test por cada regla de estructura y de plausibilidad. EIA con respuestas simuladas (sin red).
 
 ## Automatización (GitHub Actions)
-- `scrape.yml`: cron cada 6 h → scraper → PR si hay cambio (nunca push directo a main). Un solo PR de precios abierto a la vez: si ya hay uno, el cambio nuevo se avisa en el issue y se propone cuando ese se resuelva; un PR rechazado no se vuelve a abrir.
+- Scraper una vez por día (hoy en local, `scripts/scrape_local.sh` vía launchd, porque Actions no llega a Petropar; `scrape.yml` queda a mano) → scraper → PR si hay cambio (nunca push directo a main). Un solo PR de precios abierto a la vez: si ya hay uno, el cambio nuevo se avisa en el issue y se propone cuando ese se resuelva; un PR rechazado no se vuelve a abrir.
 - `oil.yml`: cron diario → commit de datos de petróleo (sin revisión, es dato de API oficial).
-- Frescura: chequeo programado de la última corrida exitosa de `scrape.yml`; si pasaron más de 24 h, aviso.
+- Frescura: chequeo diario de la última corrida exitosa del scraper (variable `SCRAPER_ULTIMA_OK`); si pasaron más de 48 h, aviso. Todos los jobs programados corren una vez por día, para no llenar el correo.
 - **Notificaciones con issues de GitHub (sin SMTP):**
-  - `scraper-roto`: el scraper falló (estructura) o no hubo corrida exitosa en 24 h.
+  - `scraper-roto`: el scraper falló (estructura) o no hubo corrida exitosa en 48 h.
   - `precio-nuevo`: hubo cambio de precio, con link al PR.
   - `revisar`: se disparó alguna regla de plausibilidad (la misma etiqueta va en el PR si lo hay).
   - `deploy-atrasado`: el sitio publicado no refleja main desde hace más de 48 h.
