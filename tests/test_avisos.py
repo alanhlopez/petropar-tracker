@@ -117,8 +117,8 @@ def test_sin_resumen_se_trata_como_error_interno(tmp_path):
 def test_frescura():
     ahora = datetime(2026, 10, 28, 12, tzinfo=timezone.utc)
     assert av.frescura_vencida(None, ahora)
-    assert not av.frescura_vencida(ahora - timedelta(hours=23), ahora)
-    assert av.frescura_vencida(ahora - timedelta(hours=25), ahora)
+    assert not av.frescura_vencida(ahora - timedelta(hours=47), ahora)
+    assert av.frescura_vencida(ahora - timedelta(hours=49), ahora)
 
 
 def test_frescura_vencida_abre_scraper_roto():
@@ -133,6 +133,16 @@ def test_frescura_al_dia_no_avisa():
     gh = GH(corridas=[{"createdAt": reciente}])
     av.main(["frescura", "--run-url", RUN], gh=gh)
     assert gh.issues == []
+
+
+def test_frescura_usa_la_corrida_local_si_esta():
+    vieja = GH(corridas=[{"createdAt": "2020-01-01T00:00:00Z"}])  # scrape.yml no anda: no cuenta
+    reciente = (datetime.now(timezone.utc) - timedelta(hours=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    av.main(["frescura", "--run-url", RUN, "--ultima-ok", reciente], gh=vieja)
+    assert vieja.issues == []
+    av.main(["frescura", "--run-url", RUN, "--ultima-ok", "2026-01-01T00:00:00Z"], gh=vieja)
+    assert [i["label"] for i in vieja.issues] == ["scraper-roto"]
+    assert "scraper local" in vieja.issues[0]["body"] and "2026-01-01" in vieja.issues[0]["body"]
 
 
 def test_cuerpo_pr_lista_filas_alertas_y_captura():
@@ -250,7 +260,7 @@ def test_ipc_abre_un_solo_issue_por_mes_y_se_cierra_al_cargar(monkeypatch, tmp_p
     viejo = tmp_path / "viejo.csv"
     viejo.write_text("mes,ipc,fuente,fuente_url,descargado_el\n2026-09,141.6,BCP,,2026-10-29\n", encoding="utf-8")
     monkeypatch.setattr(av, "IPC_CSV", viejo)
-    for _ in range(3):   # frescura corre cada 3 h: un solo issue, sin comentarios repetidos
+    for _ in range(3):   # frescura corre todos los días: un solo issue, sin comentarios repetidos
         av.main(["ipc", "--run-url", RUN, "--hoy", "2026-11-12"], gh=gh)
     assert [i["label"] for i in gh.issues] == ["ipc-atrasado"] and gh.issues[0]["comments"] == []
     ruta = tmp_path / "ipc.csv"

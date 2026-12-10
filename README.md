@@ -2,7 +2,7 @@
 
 Serie histórica de los precios de surtidor de Petropar (desde 2009-01-02) comparada con el
 petróleo Brent y el diésel ULSD, sombreada por período presidencial. Se actualiza sola: un
-scraper revisa la página de Petropar cada 6 h y, si hay cambio, abre un Pull Request que una
+scraper revisa la página de Petropar una vez por día y, si hay cambio, abre un Pull Request que una
 persona aprueba antes de publicar.
 
 La especificación completa (fuentes, modelo de datos, reglas) está en [SPEC.md](SPEC.md).
@@ -51,17 +51,17 @@ scripts/scrape_local.sh            # igual que scrape.yml: PR en precios/<clave>
 ```
 
 Trabaja sobre una copia temporal de `origin/main` (no toca la rama actual) y nunca hace push a main.
-`frescura.yml` solo cuenta corridas de `scrape.yml`, así que el issue `scraper-roto` puede reabrirse
-aunque las corridas locales anden.
+En la Mac lo corre un LaunchAgent una vez por día (si falla, reintenta cada hora). Cada corrida
+exitosa guarda la hora en la variable del repo `SCRAPER_ULTIMA_OK`, que es lo que mira `frescura.yml`.
 
 ## Automatización (GitHub Actions)
 
 | Workflow | Cuándo | Qué hace |
 |---|---|---|
-| `scrape.yml` | cada 6 h | Scraper. Si hay cambio corre pytest y abre un PR en `precios/<clave>`. Nunca hace push a main. |
+| `scrape.yml` | solo a mano (Actions no llega a Petropar; corre local) | Scraper. Si hay cambio corre pytest y abre un PR en `precios/<clave>`. Nunca hace push a main. |
 | `oil.yml` | diario | Datos de la EIA; commit directo a main de `petroleo.csv` y `site/data.json`. |
 | `sitio.yml` | push a main que toca `data/*.csv` | Regenera y commitea `site/data.json` (p. ej. al aprobar un PR de precios). |
-| `frescura.yml` | cada 3 h | Si `scrape.yml` no tuvo una corrida exitosa en 24 h, abre un issue `scraper-roto`. |
+| `frescura.yml` | diario | Si el scraper (local, `SCRAPER_ULTIMA_OK`) no tuvo una corrida exitosa en 48 h, abre un issue `scraper-roto`; también `deploy-atrasado` e `ipc-atrasado`. |
 | `tests.yml` | push y PR | pytest. |
 
 Avisos por issues de GitHub (sin correo): `scraper-roto`, `precio-nuevo` (con link al PR) y

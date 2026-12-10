@@ -75,5 +75,8 @@ if [ "$estado" = 0 ] && [ "$(jq -r .cambio resumen_scraper.json)" = true ]; then
 fi
 
 "$PY" -m etl.avisos scraper --resumen resumen_scraper.json --run-url "$RUN_URL" --pr-url "$PR_URL" $PENDIENTE
+# para frescura.yml (que no ve las corridas locales): marca de la última corrida exitosa, sin commits ni avisos
+[ "$estado" = 0 ] && { gh variable set SCRAPER_ULTIMA_OK --body "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  || echo "No se pudo actualizar SCRAPER_ULTIMA_OK (frescura podría avisar de más)." >&2; }
 [ "$estado" = 0 ] && echo "Listo: scraper OK." || echo "El scraper falló (ver $REPO/resumen_scraper.json)." >&2
 exit "$estado"
