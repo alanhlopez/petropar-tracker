@@ -4538,6 +4538,11 @@ fecha,serie,valor_usd,unidad
 2026-12-04,brent,96.89,usd_bbl
 2026-12-07,brent,95.19,usd_bbl
 2026-12-08,brent,101.36,usd_bbl
+2026-12-09,brent,95.70,usd_bbl
+2026-12-10,brent,90.83,usd_bbl
+2026-12-11,brent,84.37,usd_bbl
+2026-12-14,brent,84.28,usd_bbl
+2026-12-15,brent,83.33,usd_bbl
 2009-01-02,brent,1.0224,usd_gal
 2009-01-05,brent,1.0914,usd_gal
 2009-01-06,brent,1.1640,usd_gal
@@ -9077,6 +9082,11 @@ fecha,serie,valor_usd,unidad
 2026-12-04,brent,2.3069,usd_gal
 2026-12-07,brent,2.2664,usd_gal
 2026-12-08,brent,2.4133,usd_gal
+2026-12-09,brent,2.2786,usd_gal
+2026-12-10,brent,2.1626,usd_gal
+2026-12-11,brent,2.0088,usd_gal
+2026-12-14,brent,2.0067,usd_gal
+2026-12-15,brent,1.9840,usd_gal
 2009-01-02,ulsd,1.4470,usd_gal
 2009-01-05,ulsd,1.5160,usd_gal
 2009-01-06,ulsd,1.6030,usd_gal
@@ -13585,6 +13595,11 @@ fecha,serie,valor_usd,unidad
 2026-12-04,ulsd,3.3070,usd_gal
 2026-12-07,ulsd,3.2100,usd_gal
 2026-12-08,ulsd,3.2170,usd_gal
+2026-12-09,ulsd,3.2350,usd_gal
+2026-12-10,ulsd,3.1860,usd_gal
+2026-12-11,ulsd,3.0550,usd_gal
+2026-12-14,ulsd,2.9920,usd_gal
+2026-12-15,ulsd,2.9680,usd_gal
 2009-01-02,wti,46.17,usd_bbl
 2009-01-05,wti,48.61,usd_bbl
 2009-01-06,wti,48.56,usd_bbl
@@ -18091,6 +18106,11 @@ fecha,serie,valor_usd,unidad
 2026-12-04,wti,85.15,usd_bbl
 2026-12-07,wti,83.58,usd_bbl
 2026-12-08,wti,84.21,usd_bbl
+2026-12-09,wti,83.93,usd_bbl
+2026-12-10,wti,83.75,usd_bbl
+2026-12-11,wti,79.00,usd_bbl
+2026-12-14,wti,79.19,usd_bbl
+2026-12-15,wti,77.73,usd_bbl
 2009-01-02,wti,1.0993,usd_gal
 2009-01-05,wti,1.1574,usd_gal
 2009-01-06,wti,1.1562,usd_gal
@@ -22597,3 +22617,8 @@ fecha,serie,valor_usd,unidad
 2026-12-04,wti,2.0274,usd_gal
 2026-12-07,wti,1.9900,usd_gal
 2026-12-08,wti,2.0050,usd_gal
+2026-12-09,wti,1.9983,usd_gal
+2026-12-10,wti,1.9940,usd_gal
+2026-12-11,wti,1.8810,usd_gal
+2026-12-14,wti,1.8855,usd_gal
+2026-12-15,wti,1.8507,usd_gal
